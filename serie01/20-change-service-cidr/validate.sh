@@ -15,7 +15,7 @@ done
 # the running Pod, so the check works while the apiserver is restarting.
 API_MANIFEST=/etc/kubernetes/manifests/kube-apiserver.yaml
 api_ok=0
-if [ -f "$API_MANIFEST" ] && grep -q -- '--service-cluster-ip-range=11.96.0.0/12' "$API_MANIFEST"; then
+if [ -r "$API_MANIFEST" ] && grep -q -- '--service-cluster-ip-range=11.96.0.0/12' "$API_MANIFEST"; then
   api_ok=1
 fi
 if [ "$api_ok" -eq 0 ]; then
@@ -26,7 +26,7 @@ fi
 
 # If kube-controller-manager has the flag in its manifest, it must be updated too.
 KCM_MANIFEST=/etc/kubernetes/manifests/kube-controller-manager.yaml
-if [ -f "$KCM_MANIFEST" ] && grep -q -- '--service-cluster-ip-range=' "$KCM_MANIFEST"; then
+if [ -r "$KCM_MANIFEST" ] && grep -q -- '--service-cluster-ip-range=' "$KCM_MANIFEST"; then
   grep -q -- '--service-cluster-ip-range=11.96.0.0/12' "$KCM_MANIFEST" \
     || fail "kube-controller-manager still uses the old Service CIDR"
 fi

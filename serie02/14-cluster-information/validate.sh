@@ -16,7 +16,7 @@ fi
 workers=$((total - controlplanes))
 
 cidr=""
-if [ -f /etc/kubernetes/manifests/kube-apiserver.yaml ]; then
+if [ -r /etc/kubernetes/manifests/kube-apiserver.yaml ]; then
   cidr="$(grep -o -- '--service-cluster-ip-range=[^" ]*' /etc/kubernetes/manifests/kube-apiserver.yaml | head -n1 | cut -d= -f2 || true)"
 fi
 if [ -z "$cidr" ]; then

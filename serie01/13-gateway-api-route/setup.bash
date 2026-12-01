@@ -116,7 +116,7 @@ kubectl -n project-r500 rollout status deployment/desktop --timeout=180s >/dev/n
 kubectl -n project-r500 rollout status deployment/mobile  --timeout=180s >/dev/null 2>&1 || true
 
 # --- Gateway API CRDs + Traefik ------------------------------------------
-kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml >/dev/null 2>&1 || true
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml >/dev/null 2>&1 || true
 
 if command -v helm >/dev/null 2>&1; then
   helm repo add traefik https://traefik.github.io/charts >/dev/null 2>&1 || true
@@ -141,7 +141,6 @@ spec:
   type: NodePort
   selector:
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/instance: traefik
   ports:
   - name: web
     port: 80

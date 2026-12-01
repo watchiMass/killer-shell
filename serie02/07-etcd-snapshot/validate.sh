@@ -16,8 +16,15 @@ size="$(stat -c%s "$S" 2>/dev/null || echo 0)"
 [ "$size" -gt 100000 ] || fail "$S is too small to be an etcd snapshot ($size bytes)"
 
 if command -v etcdctl >/dev/null 2>&1; then
-  etcdctl snapshot status "$S" --write-out=table >/dev/null 2>&1 \
-    || fail "$S is not a valid etcd snapshot (etcdctl snapshot status failed)"
+  if [ -r "$S" ]; then
+    etcdctl snapshot status "$S" --write-out=table >/dev/null 2>&1 \
+      || fail "$S is not a valid etcd snapshot (etcdctl snapshot status failed)"
+  elif command -v sudo >/dev/null 2>&1 && sudo -n test -r "$S"; then
+    sudo -n etcdctl snapshot status "$S" --write-out=table >/dev/null 2>&1 \
+      || fail "$S is not a valid etcd snapshot (etcdctl snapshot status failed)"
+  else
+    fail "$S cannot be read by etcdctl or sudo"
+  fi
 fi
 
 echo "Validation passed"

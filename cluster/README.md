@@ -1,0 +1,59 @@
+# Cluster Kubernetes de test
+
+Ce lab crée deux VMs Ubuntu 24.04 avec Vagrant et libvirt :
+
+- `controlplane` (`172.30.1.2`), nœud de contrôle kubeadm et point d'entrée de travail ;
+- `node01` (`172.30.1.3`), nœud worker réinscriptible pour les exercices.
+
+Le cluster utilise Kubernetes 1.31, containerd, Calico (NetworkPolicy), Helm et
+les outils `etcd`/`etcdctl`. Le controlplane n'est pas tainté afin que les
+exercices de placement sur les deux nœuds puissent être réalisés.
+
+## Prérequis
+
+Installer Vagrant, le plugin `vagrant-libvirt`, libvirt/KVM, `rsync` et
+`ssh-keygen` sur l'hôte. Le box `cloud-image/ubuntu-24.04` est téléchargé par
+Vagrant s'il n'est pas déjà présent. Les VMs ont besoin d'un accès Internet
+pour installer Kubernetes et télécharger les images et charts utilisés par
+les exercices.
+
+## Démarrer
+
+Depuis la racine du dépôt :
+
+```bash
+./cluster/up.sh
+vagrant ssh controlplane
+```
+
+Le script crée une clé SSH dédiée dans `.vagrant/` (exclu de Git), puis lance
+les deux VMs. Depuis le controlplane, les scripts d'exercice sont disponibles
+dans `/workspace` :
+
+```bash
+cd /workspace
+bash serie01/03-scale-statefulset/setup.bash
+bash serie01/03-scale-statefulset/validate.sh
+```
+
+Lancer `setup.bash` puis `validate.sh` pour un seul exercice à la fois, et
+utiliser son `cleanup.sh` si nécessaire. Les commandes `ssh node01` des
+exercices fonctionnent depuis le compte `vagrant` du controlplane. Les
+résultats sous `/opt/course` et les modifications du cluster restent dans les
+VMs.
+
+Pour actualiser les fichiers synchronisés après modification du dépôt :
+
+```bash
+vagrant rsync
+```
+
+## Arrêter et réinitialiser
+
+```bash
+vagrant halt
+vagrant destroy -f
+```
+
+`vagrant destroy -f` supprime les deux VMs et leurs données. Le prochain
+`./cluster/up.sh` reconstruit un cluster neuf.
