@@ -14,7 +14,7 @@ diff -u <(printf 'context-a\ncontext-b\n') <(sort "$K/contexts") \
 [ "$(tr -d '[:space:]' < "$K/current-context")" = "context-b" ] \
   || fail "current-context must be context-b"
 
-[ "$(tr -d '[:space:]' < "$K/cert")" = "LIA CERTIFICATE" ] \
+[ "$(cat "$K/cert")" = "LIA CERTIFICATE" ] \
   || fail "cert must contain the base64-decoded client certificate"
 
 echo "Validation passed"
