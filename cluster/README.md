@@ -8,6 +8,8 @@ Ce lab crée deux VMs Ubuntu 24.04 avec Vagrant et libvirt :
 Le cluster utilise Kubernetes 1.31, containerd, Calico (NetworkPolicy), Helm et
 les outils `etcd`/`etcdctl`. Le controlplane n'est pas tainté afin que les
 exercices de placement sur les deux nœuds puissent être réalisés.
+Bash est configuré comme shell de connexion pour les comptes `vagrant` et
+`root` du controlplane et du nœud `node01`.
 
 ## Prérequis
 
@@ -29,6 +31,18 @@ vagrant ssh controlplane
 Le script crée une clé SSH dédiée dans `.vagrant/` (exclu de Git), puis lance
 les deux VMs. Depuis le controlplane, les scripts d'exercice sont disponibles
 dans `/workspace` :
+
+Si les VMs existaient déjà avant la configuration de Bash, `vagrant up` ne
+relance pas leur provisionnement. Pour mettre à jour le shell de connexion de
+l'utilisateur `vagrant`, exécuter une fois depuis l'hôte :
+
+```bash
+vagrant ssh controlplane -c 'sudo usermod --shell /bin/bash vagrant'
+vagrant ssh node01 -c 'sudo usermod --shell /bin/bash vagrant'
+```
+
+Fermer ensuite la session SSH existante (`exit`) et se reconnecter pour que le
+nouveau shell soit pris en compte.
 
 ```bash
 cd /workspace

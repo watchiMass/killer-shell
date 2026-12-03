@@ -6,6 +6,9 @@ node_ip="${2:?node IP is required}"
 
 export DEBIAN_FRONTEND=noninteractive
 
+usermod --shell /bin/bash vagrant
+usermod --shell /bin/bash root
+
 swapoff -a
 sed -i '/[[:space:]]swap[[:space:]]/ s/^/# disabled for Kubernetes lab: /' /etc/fstab
 
