@@ -24,6 +24,13 @@ Host node01
   IdentitiesOnly yes
   StrictHostKeyChecking no
   UserKnownHostsFile /dev/null
+Host node02
+  HostName 172.30.1.4
+  User root
+  IdentityFile /home/vagrant/.ssh/killer-shell-lab
+  IdentitiesOnly yes
+  StrictHostKeyChecking no
+  UserKnownHostsFile /dev/null
 EOF
 chown -R vagrant:vagrant /home/vagrant/.ssh
 chmod 700 /home/vagrant/.ssh

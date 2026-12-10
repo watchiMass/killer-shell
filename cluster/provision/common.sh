@@ -71,8 +71,9 @@ cat >/etc/hosts.tmp <<EOF
 127.0.1.1 ${node_name}
 172.30.1.2 controlplane r500.gateway
 172.30.1.3 node01
+172.30.1.4 node02
 EOF
-grep -vE '(^|[[:space:]])(controlplane|node01|r500\.gateway)([[:space:]]|$)' /etc/hosts \
+grep -vE '(^|[[:space:]])(controlplane|node01|node02|r500\.gateway)([[:space:]]|$)' /etc/hosts \
   >/etc/hosts.killer-shell
 cat /etc/hosts.tmp >>/etc/hosts.killer-shell
 cat /etc/hosts.killer-shell >/etc/hosts

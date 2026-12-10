@@ -23,7 +23,7 @@ Vagrant.configure("2") do |config|
 
     controlplane.vm.provider :libvirt do |libvirt|
       libvirt.cpus = 2
-      libvirt.memory = 4096
+      libvirt.memory = 3072
     end
   end
 
@@ -38,11 +38,30 @@ Vagrant.configure("2") do |config|
       node.vm.provision "file", source: lab_public_key,
         destination: "/tmp/killer-shell-lab-key.pub"
     end
-    node.vm.provision "shell", path: "cluster/provision/node01.sh"
+    node.vm.provision "shell", path: "cluster/provision/worker.sh"
 
     node.vm.provider :libvirt do |libvirt|
       libvirt.cpus = 2
-      libvirt.memory = 3072
+      libvirt.memory = 2046
+    end
+  end
+
+  config.vm.define "node02" do |node|
+    node.vm.hostname = "node02"
+    node.vm.network "private_network", ip: "172.30.1.4"
+    node.vm.provision "shell", path: "cluster/provision/common.sh",
+      args: ["node02", "172.30.1.4"]
+    if File.file?(lab_key) && File.file?(lab_public_key)
+      node.vm.provision "file", source: lab_key,
+        destination: "/tmp/killer-shell-lab-key"
+      node.vm.provision "file", source: lab_public_key,
+        destination: "/tmp/killer-shell-lab-key.pub"
+    end
+    node.vm.provision "shell", path: "cluster/provision/worker.sh"
+
+    node.vm.provider :libvirt do |libvirt|
+      libvirt.cpus = 2
+      libvirt.memory = 2046
     end
   end
 end
