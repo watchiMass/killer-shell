@@ -20,16 +20,33 @@ rm -f "$private_key" "$public_key"
 cat >/etc/ssh/sshd_config.d/60-killer-shell-lab.conf <<'EOF'
 PermitRootLogin prohibit-password
 EOF
+install -d -m 0755 /run/sshd
 sshd -t
 systemctl reload ssh
 
-join_command="$(
-  ssh -i /root/.ssh/killer-shell-lab \
-    -o IdentitiesOnly=yes \
-    -o StrictHostKeyChecking=no \
-    -o UserKnownHostsFile=/dev/null \
-    root@172.30.1.2 kubeadm token create --print-join-command
-)"
+join_error="$(mktemp)"
+trap 'rm -f "$join_error"' EXIT
+join_command=""
+for attempt in $(seq 1 60); do
+  if join_command="$(
+    ssh -i /root/.ssh/killer-shell-lab \
+      -o IdentitiesOnly=yes \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      root@172.30.1.2 kubeadm token create --print-join-command \
+      2>"$join_error"
+  )"; then
+    break
+  fi
+  if [[ "$attempt" -eq 60 ]]; then
+    cat "$join_error" >&2
+    echo "Could not obtain a kubeadm join command after waiting 5 minutes." >&2
+    exit 1
+  fi
+  sleep 5
+done
+rm -f "$join_error"
+trap - EXIT
 read -r _ _ api_endpoint _ token _ ca_hash <<<"$join_command"
 if [[ -z "$api_endpoint" || -z "$token" || "$ca_hash" != sha256:* ]]; then
   echo "Could not obtain a valid kubeadm join command from controlplane." >&2

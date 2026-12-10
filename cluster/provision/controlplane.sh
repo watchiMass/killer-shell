@@ -40,6 +40,7 @@ rm -f "$private_key" "$public_key"
 cat >/etc/ssh/sshd_config.d/60-killer-shell-lab.conf <<'EOF'
 PermitRootLogin prohibit-password
 EOF
+install -d -m 0755 /run/sshd
 sshd -t
 systemctl reload ssh
 
